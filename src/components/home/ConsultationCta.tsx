@@ -16,9 +16,7 @@ export function ConsultationCta() {
       className="bg-[var(--color-brand)] text-white py-[var(--section-space)]"
     >
       <div className="container">
-        <p className="section-index !text-white/60">
-          <b className="!text-[var(--color-accent)]">07</b>Consultation
-        </p>
+        <p className="section-index !text-white/60">Consultation</p>
         <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-8 items-end">
           <h2
             id="consult-title"

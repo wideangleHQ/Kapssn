@@ -12,6 +12,8 @@ export type Product = {
   category: string;
   categorySlug: string;
   blurb: string;
+  /** 2–3 short highlights, restating the catalogue description only. Replace with brochure-verified features. */
+  features: string[];
   tone: PlaceholderTone;
 };
 
@@ -69,6 +71,7 @@ export const featuredProducts: Product[] = [
     category: "Smart Paging & PA Systems",
     categorySlug: "paging-pa",
     blurb: "Wall-mounted classroom speaker for centralised announcements and bells.",
+    features: ["Wall-mounted", "Centralised announcements", "Bell playback"],
     tone: "paging",
   },
   {
@@ -77,6 +80,7 @@ export const featuredProducts: Product[] = [
     category: "Smart Paging & PA Systems",
     categorySlug: "paging-pa",
     blurb: "Touch-driven console for two-way classroom-to-office communication.",
+    features: ["Touch-driven control", "Two-way communication", "Classroom to office"],
     tone: "paging",
   },
   {
@@ -85,6 +89,7 @@ export const featuredProducts: Product[] = [
     category: "Digital Signage",
     categorySlug: "digital-signage",
     blurb: "Modular video wall for auditoriums, atriums and large event spaces.",
+    features: ["Modular video wall", "Auditoriums and atriums", "Large event spaces"],
     tone: "signage",
   },
   {
@@ -93,6 +98,7 @@ export const featuredProducts: Product[] = [
     category: "Digital Signage",
     categorySlug: "digital-signage",
     blurb: "Extended-format display for corridors, reception and information walls.",
+    features: ["Extended-format display", "Corridors and reception", "Information walls"],
     tone: "signage",
   },
   {
@@ -101,6 +107,7 @@ export const featuredProducts: Product[] = [
     category: "Interactive Flat Panels",
     categorySlug: "interactive-flat-panels",
     blurb: "Touch panel built around classroom teaching and collaborative lessons.",
+    features: ["Touch panel", "Classroom teaching", "Collaborative lessons"],
     tone: "panel",
   },
   {
@@ -109,6 +116,7 @@ export const featuredProducts: Product[] = [
     category: "Digital Boards",
     categorySlug: "digital-boards",
     blurb: "Digitally enabled board for hybrid teaching and lesson capture.",
+    features: ["Digitally enabled", "Hybrid teaching", "Lesson capture"],
     tone: "board",
   },
   {
@@ -117,6 +125,7 @@ export const featuredProducts: Product[] = [
     category: "Writing Boards",
     categorySlug: "writing-boards",
     blurb: "Durable ceramic writing surface designed for high-use classrooms.",
+    features: ["Ceramic writing surface", "Magnetic board", "Built for high-use classrooms"],
     tone: "board",
   },
   {
@@ -125,6 +134,7 @@ export const featuredProducts: Product[] = [
     category: "Podium Stands",
     categorySlug: "podium-stands",
     blurb: "Integrated lectern with built-in presentation, display and audio controls.",
+    features: ["Integrated lectern", "Presentation controls", "Display and audio controls"],
     tone: "podium",
   },
   {
@@ -133,6 +143,7 @@ export const featuredProducts: Product[] = [
     category: "Full Laboratories",
     categorySlug: "full-labs",
     blurb: "Equipment, furniture and consumables for a school or college physics lab.",
+    features: ["Equipment", "Furniture", "Consumables"],
     tone: "laboratory",
   },
   {
@@ -141,6 +152,7 @@ export const featuredProducts: Product[] = [
     category: "Full Laboratories",
     categorySlug: "full-labs",
     blurb: "Fume hoods, benches, glassware and chemicals for chemistry instruction.",
+    features: ["Fume hoods and benches", "Glassware", "Chemicals"],
     tone: "laboratory",
   },
   {
@@ -149,6 +161,7 @@ export const featuredProducts: Product[] = [
     category: "Full Laboratories",
     categorySlug: "full-labs",
     blurb: "Microscopy, specimens and workstations suited to biology curricula.",
+    features: ["Microscopy", "Specimens", "Workstations"],
     tone: "laboratory",
   },
   {
@@ -157,6 +170,7 @@ export const featuredProducts: Product[] = [
     category: "Composite Laboratories",
     categorySlug: "composite-labs",
     blurb: "Shared laboratory set-up covering multiple science disciplines.",
+    features: ["Shared laboratory set-up", "Multiple science disciplines"],
     tone: "laboratory",
   },
 ];

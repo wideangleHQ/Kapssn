@@ -11,7 +11,6 @@ export function WhyKapssn() {
       <div className="container">
         <SectionHeader
           id="why-title"
-          index="04"
           label="Why KAPSSN"
           tone="dark"
           title="One partner for the whole requirement."

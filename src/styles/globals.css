@@ -8,7 +8,7 @@
   --color-accent-strong: #e5a52d;
   --color-deep: #101b32;
   --color-ink: #202938;
-  --color-muted: #667085;
+  --color-muted: #4f5a6b;
   --color-surface: #f5f7fa;
   --color-surface-2: #eef2f7;
   --color-border: #e3e8ef;
@@ -28,7 +28,7 @@
 :root {
   --header-height: 4.25rem;
   --page-gutter: clamp(1rem, 4vw, 3rem);
-  --section-space: clamp(3rem, 6vw, 6rem);
+  --section-space: clamp(2.5rem, 4.5vw, 4.5rem);
   --section-space-compact: clamp(2rem, 4vw, 4rem);
   --content-width: 80rem;
   --wide-content-width: 85rem;
@@ -52,6 +52,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
 }
 
@@ -241,3 +244,146 @@ section { scroll-margin-top: calc(var(--header-height) + 0.75rem); }
 }
 }
 
+
+/* ---------- Solutions: scroll-driven card stack ----------
+   .sol is tall, .sol-stage inside is sticky; JS feeds per-card progress (--q0..--q4, 0 -> 1).
+   Without JS the variables fall back to 1, i.e. the settled stack. JS also sets data-static
+   when the content would not fit the pinned stage; reduced motion gets the same static layout. */
+.sol {
+  --strip: 4rem;
+  --rotf: 0.8;
+  --rot0f: -3;
+  height: calc(100vh + var(--n) * 34vh);
+  height: calc(100svh + var(--n) * 34svh);
+}
+.sol-stage {
+  position: sticky;
+  top: var(--header-height);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-height));
+  height: calc(100svh - var(--header-height));
+  padding-block: 0.5rem;
+  overflow: clip;
+}
+.sol-area {
+  position: relative;
+  height: 100%;
+  container-type: inline-size;
+  perspective: 1600px;
+}
+
+.sol-card {
+  --bg: #fff; --fg: var(--color-deep); --muted: var(--color-deep); --label: var(--color-brand);
+  --tag: var(--color-border); --link: var(--color-brand);
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--i) * var(--strip));
+  height: calc(100% - 4 * var(--strip));
+  z-index: var(--i);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.65rem 1.1rem 1rem;
+  border-radius: var(--radius-xl);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 -8px 24px -14px rgba(16, 27, 50, 0.45), 0 0 0 1px rgba(16, 27, 50, 0.06);
+  transform-origin: 50% 100%;
+  /* Opacity only while entering; fully opaque (no fade) once the card is on its way in. */
+  opacity: min(1, max(0, calc(var(--q) * 4)));
+  transform:
+    translate3d(0, calc((1 - var(--q)) * var(--oy) * 1svh), 0)
+    rotate(calc(var(--sg) * (var(--rotf) * var(--q) + var(--rot0f) * (1 - var(--q))) * 1deg));
+  outline-offset: 3px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.sol-card > * { flex-shrink: 0; }
+.sol-card[data-active="true"] { z-index: 20; }
+/* Tone variables: every text colour is solid (no alpha), so copy stays crisp and high-contrast. */
+.sol-t-deep  { --bg: var(--color-deep); --fg: #fff; --muted: #fff; --label: #aebbd6; --tag: #6f80a3; --link: var(--color-accent); }
+.sol-t-brand { --bg: var(--color-brand); --fg: #fff; --muted: #fff; --label: #c3cfe6; --tag: #8ea1cc; --link: var(--color-accent); }
+.sol-t-amber { --bg: var(--color-accent); --fg: var(--color-deep); --muted: var(--color-deep); --label: #4a3a12; --tag: #8a6a1f; --link: var(--color-deep); }
+
+.sol-head { display: flex; align-items: flex-start; gap: 0.75rem; min-height: calc(var(--strip) - 0.65rem); }
+.sol-num {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--link);
+}
+.sol-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.sol-body { display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.875rem; font-weight: 500; line-height: 1.5; color: var(--muted); }
+.sol-body > * { overflow-wrap: break-word; }
+.sol-label { display: block; margin-bottom: 0.15rem; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--label); }
+.sol-tag { padding: 0.15rem 0.5rem; border: 1px solid var(--tag); border-radius: var(--radius-sm); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; color: var(--fg); }
+.sol-link { display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start; font-size: 0.875rem; font-weight: 600; color: var(--link); }
+.sol-link svg { transition: transform 180ms; }
+.sol-link:hover svg { transform: translateX(3px); }
+
+@media (min-width: 1280px) {
+  .sol { --rotf: 1.6; --rot0f: -6; }
+  /* Cards are only a little wider than their column step, so the text column stays wide:
+     width = step + 1.5rem of overlap, where step = (area width - width) / 4. */
+  .sol-card {
+    --cw: calc((100cqw + 6rem) / 5);
+    --overlap: calc(var(--cw) - (100cqw - var(--cw)) / 4);
+    inset-inline: auto;
+    left: calc(var(--i) * (100cqw - var(--cw)) / 4);
+    width: var(--cw);
+    height: min(calc(100% - 1rem), 40rem);
+    top: max(0.5rem, calc((100% - 40rem) / 2));
+    gap: 0.55rem;
+    padding: 1rem calc(var(--overlap) + 2.25rem) 0.85rem 1.25rem;
+    transform:
+      translate3d(0, calc((1 - var(--q)) * var(--oy) * 1svh + var(--q) * var(--sg) * -8px), 0)
+      rotate(calc(var(--sg) * (var(--rotf) * var(--q) + var(--rot0f) * (1 - var(--q))) * 1deg))
+      rotateY(calc(var(--sg) * -2deg * var(--q)));
+    box-shadow: 0 18px 36px -18px rgba(16, 27, 50, 0.5), 0 0 0 1px rgba(16, 27, 50, 0.06);
+  }
+  .sol-head { min-height: 0; gap: 0.6rem; }
+  .sol-num { font-size: 2.25rem; }
+  .sol-title { font-size: 1.125rem; }
+}
+
+/* Static fallback: reduced motion, or content that would not fit the pinned stage. */
+@media (prefers-reduced-motion: reduce) {
+  .sol { height: auto; }
+  .sol-stage { position: static; height: auto; overflow: visible; padding-block: var(--section-space); }
+  .sol-area {
+    display: grid; gap: 1rem; height: auto; perspective: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+  .sol-card {
+    position: static; width: auto; height: auto; opacity: 1; transform: none;
+    padding: 1rem 1.25rem 1.25rem;
+    box-shadow: 0 0 0 1px rgba(16, 27, 50, 0.08);
+  }
+  .sol-head { min-height: 0; }
+  .sol-num { font-size: 2.25rem; }
+  .sol-title { font-size: 1.15rem; }
+}
+.sol[data-static="true"] { height: auto; }
+.sol[data-static="true"] .sol-stage { position: static; height: auto; overflow: visible; padding-block: var(--section-space); }
+.sol[data-static="true"] .sol-area {
+    display: grid; gap: 1rem; height: auto; perspective: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+.sol[data-static="true"] .sol-card {
+    position: static; width: auto; height: auto; opacity: 1; transform: none;
+    padding: 1rem 1.25rem 1.25rem;
+    box-shadow: 0 0 0 1px rgba(16, 27, 50, 0.08);
+  }
+.sol[data-static="true"] .sol-head { min-height: 0; }
+.sol[data-static="true"] .sol-num { font-size: 2.25rem; }
+.sol[data-static="true"] .sol-title { font-size: 1.15rem; }

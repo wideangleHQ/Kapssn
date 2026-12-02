@@ -8,7 +8,6 @@ export function Services() {
       <div className="container">
         <SectionHeader
           id="services-title"
-          index="05"
           label="Services & support"
           title="Support that continues after delivery."
           lede="KAPSSN coordinates installation, routine assistance and annual maintenance for supplied products. Scope, timing and eligibility are confirmed per institution."

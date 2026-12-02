@@ -9,9 +9,7 @@ export function MadeInIndia() {
     >
       <div className="container grid gap-10 lg:grid-cols-12 lg:gap-8 items-center">
         <div className="lg:col-span-6">
-          <p className="section-index">
-            <b>06</b>Brand mission
-          </p>
+          <p className="section-index">Brand mission</p>
           <h2
             id="mii-title"
             className="mt-5 font-[family-name:var(--font-heading)] font-bold text-[length:var(--h1)] leading-[1.02] tracking-[-0.025em] text-[var(--color-deep)]"

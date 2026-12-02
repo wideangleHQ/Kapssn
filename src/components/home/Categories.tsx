@@ -1,44 +1,76 @@
+import Image, { type StaticImageData } from "next/image";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { ArrowRight } from "@/components/ui/icons";
-import { categories, type Category } from "@/data/catalog";
-import { SectionHeader } from "./SectionHeader";
+import type { PlaceholderTone } from "@/data/catalog";
+import boardsImg from "@/assets/Images/Categories/Boards & Presentation.png";
+import institutionalImg from "@/assets/Images/Categories/Institutional & Custom Products.png";
+import laboratoryImg from "@/assets/Images/Categories/Laboratory Solutions.png";
+import sanitaryImg from "@/assets/Images/Categories/Sanitary Solutions.png";
+import smartImg from "@/assets/Images/Categories/Smart Classroom & Technology.png";
+
+type Tile = {
+  title: string;
+  blurb: string;
+  image?: StaticImageData;
+  /** Used only if `image` is missing, so the card never renders empty. */
+  fallback: PlaceholderTone;
+  /** The Boards asset is a wide, low-resolution strip: show it whole instead of cropping. */
+  fit: "cover" | "contain";
+  /** Grid placement: 2-col (md) and 12-col (xl) spans. */
+  span: string;
+  /** Image has its own dark-blue backdrop: white text, card backed with the same blue. */
+  onImage?: boolean;
+};
+
+/*
+ * Five categories, one per asset in src/assets/Images/Categories.
+ * Desktop (xl+): row 1 = three equal cards, row 2 = wide Boards + Institutional.
+ * Cards overlay text on image when 400px+ wide, otherwise stack text above image.
+ * ponytail: every card links to #consult until category routes exist.
+ */
+const tiles: Tile[] = [
+  { title: "Smart Classroom & Technology", blurb: "Digital podiums, paging and PA systems, projectors and OPS PCs.",
+    image: smartImg, fallback: "podium", fit: "cover", span: "xl:col-[1/5] xl:row-[1]", onImage: true },
+  { title: "Laboratory Solutions", blurb: "Physics, Chemistry, Biology and Composite Laboratories.",
+    image: laboratoryImg, fallback: "laboratory", fit: "cover", span: "xl:col-[5/9] xl:row-[1]" },
+  { title: "Boards & Presentation", blurb: "Writing and premium boards, interactive displays and digital signage.",
+    image: boardsImg, fallback: "board", fit: "contain", span: "md:col-span-2 xl:col-[1/8] xl:row-[2]" },
+  { title: "Sanitary Solutions", blurb: "Sanitary Incinerators and Vending Machines.",
+    image: sanitaryImg, fallback: "hygiene", fit: "cover", span: "xl:col-[9/13] xl:row-[1]" },
+  { title: "Institutional & Custom Products", blurb: "Customised educational products for requirements outside the standard catalogue.",
+    image: institutionalImg, fallback: "classroom", fit: "cover", span: "xl:col-[8/13] xl:row-[2]" },
+];
 
 export function Categories() {
-  const featured = categories.slice(0, 3);
-  const rest = categories.slice(3);
-
   return (
-    <section id="categories" aria-labelledby="categories-title" className="pt-[var(--section-space)]">
+    <section
+      id="categories"
+      aria-labelledby="categories-title"
+      className="bg-[#E6EAF0] py-[var(--section-space)]"
+    >
       <div className="container">
-        <SectionHeader
-          id="categories-title"
-          index="01"
-          label="Product categories"
-          title="Twelve categories. One point of contact."
-          lede="Browse by category — each one maps to a real institutional requirement, from classroom teaching to campus-wide communication."
-          action={
-            <a href="#consult" className="link-arrow">
-              Need help choosing? <ArrowRight />
-            </a>
-          }
-        />
+        <header className="grid gap-4 md:grid-cols-12 md:items-end md:gap-8 mb-6 xl:mb-8">
+          <div className="md:col-span-8">
+            <p className="section-index">Explore our catalogue</p>
+            <h2
+              id="categories-title"
+              className="mt-3 font-[family-name:var(--font-heading)] font-bold leading-[1.05] tracking-[-0.025em] text-[var(--color-deep)] text-[clamp(2rem,1.2rem+2.6vw,3.5rem)]"
+            >
+              Everything Your Institution Needs.
+            </h2>
+          </div>
+          <p className="md:col-span-4 text-[length:var(--text-base)] font-medium leading-[1.6] text-[var(--color-muted)] max-w-[24rem]">
+            Explore educational products and institutional equipment across our catalogue.
+          </p>
+        </header>
 
-        <div className="grid gap-5 lg:gap-6 md:grid-cols-2 lg:grid-cols-12">
-          {featured.map((c, i) => (
-            <CategoryCard
-              key={c.slug}
-              category={c}
-              n={i + 1}
-              large={i === 0}
-              className={i === 0 ? "md:col-span-2 lg:col-span-7 lg:row-span-2" : "lg:col-span-5"}
-            />
-          ))}
-        </div>
-
-        <ul role="list" className="mt-5 lg:mt-6 grid gap-5 lg:gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((c, i) => (
-            <li key={c.slug} className="flex">
-              <CategoryCard category={c} n={i + 4} className="w-full" />
+        <ul
+          role="list"
+          className="grid gap-3 md:grid-cols-2 xl:grid-cols-12 xl:gap-4"
+        >
+          {tiles.map((t) => (
+            <li key={t.title} className={`@container flex ${t.span}`}>
+              <CategoryCard tile={t} />
             </li>
           ))}
         </ul>
@@ -47,47 +79,50 @@ export function Categories() {
   );
 }
 
-function CategoryCard({
-  category,
-  n,
-  large = false,
-  className = "",
-}: {
-  category: Category;
-  n: number;
-  large?: boolean;
-  className?: string;
-}) {
+function CategoryCard({ tile }: { tile: Tile }) {
+  const { title, blurb, image, fallback, fit, onImage } = tile;
   return (
     <a
       href="#consult"
-      className={`group card overflow-hidden flex flex-col transition-colors hover:border-[var(--color-brand)] ${className}`}
+      className={`group relative isolate flex w-full flex-col justify-between gap-4 overflow-hidden rounded-[var(--radius-xl)] border ${
+        onImage ? "border-transparent bg-[rgb(18,62,120)]" : "border-[var(--color-border)] bg-white hover:border-[var(--color-brand)]"
+      } transition-colors focus-visible:outline-offset-4 @min-[400px]:min-h-[18rem]`}
     >
-      <PlaceholderImage
-        tone={category.tone}
-        ratio={large ? "16/9" : "3/2"}
-        label={`${category.title} — placeholder image`}
-        className={large ? "lg:flex-1 lg:!aspect-auto lg:min-h-[18rem]" : ""}
-      />
-      <div className={`flex flex-col ${large ? "p-6 lg:p-7" : "p-5"}`}>
-        <p className="section-index">
-          <b>{String(n).padStart(2, "0")}</b>
-          {category.tag}
-        </p>
-        <h3
-          className={`mt-2 font-[family-name:var(--font-heading)] font-semibold text-[var(--color-deep)] leading-snug ${
-            large ? "text-[length:var(--h3)]" : "text-[length:var(--h4)]"
-          }`}
-        >
-          {category.title}
+      <div
+        className={`relative z-10 p-[clamp(1.25rem,2vw,1.75rem)] @min-[400px]:max-w-[44%]`}
+      >
+        <h3 className={`font-[family-name:var(--font-heading)] text-[clamp(1.3rem,1rem+0.9vw,1.625rem)] font-bold leading-[1.12] tracking-[-0.015em] ${onImage ? "text-white" : "text-[var(--color-deep)]"}`}>
+          {title}
         </h3>
-        <p className="mt-2 text-[length:var(--text-sm)] text-[var(--color-muted)] leading-relaxed">
-          {category.blurb}
-        </p>
-        <span className="mt-4 link-arrow self-start">
-          Explore category <ArrowRight />
-        </span>
+        <p className={`mt-2 text-[length:var(--text-sm)] leading-[1.5] ${onImage ? "text-white" : "text-[var(--color-muted)]"}`}>{blurb}</p>
       </div>
+
+      {/* Image: below the text on mobile; fills the card (right-anchored) once the card is 400px+ wide (container query). */}
+      <div
+        className={`relative w-full overflow-hidden ${
+          fit === "contain" ? "aspect-[632/190]" : "aspect-[4/3]"
+        } @min-[400px]:absolute @min-[400px]:inset-0 @min-[400px]:aspect-auto`}
+      >
+        {image ? (
+          <Image
+            src={image}
+            alt={`${title} — KAPSSN product range`}
+            sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+            className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none ${
+              fit === "contain"
+                ? "object-contain object-right-bottom origin-bottom-right"
+                : "object-cover object-right origin-right"
+            }`}
+          />
+        ) : (
+          <PlaceholderImage tone={fallback} decorative className="!aspect-auto h-full w-full" />
+        )}
+      </div>
+
+      <span className={`relative z-10 order-last inline-flex items-center gap-1.5 px-[clamp(1.25rem,2vw,1.75rem)] pb-[clamp(1.25rem,2vw,1.75rem)] text-[length:var(--text-sm)] font-medium ${onImage ? "text-white" : "text-[var(--color-brand)]"}`}>
+        Explore
+        <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+      </span>
     </a>
   );
 }
